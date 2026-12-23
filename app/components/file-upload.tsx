@@ -1,12 +1,16 @@
 "use client"
-
+import { useAuth } from "@clerk/nextjs";
 
 import { MdOutlineFileUpload } from "react-icons/md";
 const url ="http://localhost:5000"
 export const FileUploadComponent =()=>{
-
+   const { userId, isLoaded, isSignedIn } = useAuth();
     const handleFileUploadButton =()=>{
         const el = document.createElement("input");
+        if (!isLoaded || !isSignedIn || !userId) {
+    console.log("User not authenticated");
+    return;
+}
         el.setAttribute('type','file')
         el.setAttribute('accept',"application/pdf")
         el.addEventListener("change",async(ev)=>{
@@ -14,7 +18,9 @@ export const FileUploadComponent =()=>{
                 const file = el.files.item(0)
                 if(file){
                 const formData = new FormData()
-                formData.append('pdf',file)
+                
+                    formData.append("pdf", file);
+                   formData.append("userID", userId);
 
                 const res = await fetch(`${url}/upload/pdf`,{
                     method:"POST",
