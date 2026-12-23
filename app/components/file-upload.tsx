@@ -2,16 +2,27 @@
 
 
 import { MdOutlineFileUpload } from "react-icons/md";
-
+const url ="http://localhost:5000"
 export const FileUploadComponent =()=>{
 
     const handleFileUploadButton =()=>{
         const el = document.createElement("input");
         el.setAttribute('type','file')
         el.setAttribute('accept',"application/pdf")
-        el.addEventListener("change",(ev)=>{
+        el.addEventListener("change",async(ev)=>{
             if(el.files && el.files.length>0){
                 const file = el.files.item(0)
+                if(file){
+                const formData = new FormData()
+                formData.append('pdf',file)
+
+                const res = await fetch(`${url}/upload/pdf`,{
+                    method:"POST",
+                    body: formData
+                })
+                console.log("fileupload sucessfully")
+                }
+
             } 
         })
         el.click()
